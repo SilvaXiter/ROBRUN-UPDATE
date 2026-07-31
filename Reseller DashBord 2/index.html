@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silva Xiter Reseller Dashboard</title>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- AUTH VIEW (Displayed when logged out) -->
+  <div id="auth-view" class="auth-wrapper">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <div class="icon">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2>SILVA XITER</h2>
+        <p>Official Reseller & License Management Portal</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab-btn" onclick="switchAuthTab('register')">Register Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label><i class="fa-solid fa-user"></i> Username</label>
+          <input type="text" id="login-username" placeholder="Enter username" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-lock"></i> Password</label>
+          <input type="password" id="login-password" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+        </button>
+        <div style="margin-top: 16px; font-size: 12px; color: var(--text-dim); text-align: center;">
+          Demo Admin: <code style="color: var(--primary-cyan)">admin / admin123</code><br>
+          Demo Reseller: <code style="color: var(--primary-cyan)">reseller / reseller123</code>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" onsubmit="handleRegister(event)" style="display: none;">
+        <div class="form-group">
+          <label><i class="fa-solid fa-user"></i> Username</label>
+          <input type="text" id="reg-username" placeholder="Choose a username" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+          <input type="email" id="reg-email" placeholder="name@example.com" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-lock"></i> Password</label>
+          <input type="password" id="reg-password" placeholder="At least 6 characters" required>
+        </div>
+        <button type="submit" class="btn btn-purple btn-block">
+          <i class="fa-solid fa-user-plus"></i> Create Reseller Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW (Displayed when logged in) -->
+  <div id="app-view" style="display: none;">
+    <div id="app">
+      
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="brand-container">
+          <div class="brand-logo">SX</div>
+          <div class="brand-text">
+            <h2>SILVA XITER</h2>
+            <span>Reseller Platform</span>
+          </div>
+        </div>
+
+        <ul class="nav-links">
+          <li class="nav-section-title">Main Portal</li>
+          <li>
+            <a class="nav-item active" onclick="switchNav('dashboard')" id="nav-dashboard">
+              <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" onclick="switchNav('store')" id="nav-store">
+              <i class="fa-solid fa-store"></i> Product Store
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" onclick="switchNav('my-keys')" id="nav-my-keys">
+              <i class="fa-solid fa-key"></i> My License Keys
+            </a>
+          </li>
+
+          <!-- Admin Navigation Group -->
+          <div id="admin-nav-group" style="display: none;">
+            <li class="nav-section-title">Administration</li>
+            <li>
+              <a class="nav-item" onclick="switchNav('admin-users')" id="nav-admin-users">
+                <i class="fa-solid fa-users-gear"></i> Manage Users
+              </a>
+            </li>
+              <a class="nav-item" onclick="switchNav('admin-keys')" id="nav-admin-keys">
+                <i class="fa-solid fa-boxes-stacked"></i> License Inventory
+              </a>
+            </li>
+            <li>
+              <a class="nav-item" onclick="switchNav('admin-products')" id="nav-admin-products">
+                <i class="fa-solid fa-tags"></i> Pricing & Products
+              </a>
+            </li>
+          </div>
+        </ul>
+
+        <div class="sidebar-user">
+          <div class="user-profile-badge">
+            <div class="avatar" id="user-avatar">U</div>
+            <div class="user-info">
+              <div class="name" id="user-display-name">Username</div>
+              <span class="role-badge" id="user-role-badge">RESELLER</span>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()" title="Log out">
+              <i class="fa-solid fa-power-off"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="main-wrapper">
+        
+        <!-- Header -->
+        <header class="top-header">
+          <div class="page-title">
+            <h1 id="header-page-title">Reseller Overview</h1>
+          </div>
+          <div class="header-actions">
+            <div class="balance-pill">
+              <i class="fa-solid fa-wallet" style="color: var(--primary-cyan);"></i>
+              <label>Credit Balance:</label>
+              <span class="amount" id="user-balance-amount">$0.00</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="openDepositModal()">
+              <i class="fa-solid fa-plus"></i> Add Credit
+            </button>
+          </div>
+        </header>
+
+        <div class="content-body">
+
+          <!-- VIEW: RESELLER DASHBOARD -->
+          <section id="view-dashboard" class="view-section active">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+                <div class="stat-details">
+                  <h4>Available Balance</h4>
+                  <div class="value" id="dash-balance">$0.00</div>
+                </div>
+              </div>
+              <div class="stat-card purple">
+                <div class="stat-icon"><i class="fa-solid fa-key"></i></div>
+                <div class="stat-details">
+                  <h4>Keys Purchased</h4>
+                  <div class="value" id="dash-keys-bought">0</div>
+                </div>
+              </div>
+              <div class="stat-card emerald">
+                <div class="stat-icon"><i class="fa-solid fa-boxes-packing"></i></div>
+                <div class="stat-details">
+                  <h4>In-Stock Products</h4>
+                  <div class="value" id="dash-stock-count">11</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Store Preview -->
+            <div style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+              <h2>Featured Reseller Software</h2>
+              <button class="btn btn-secondary btn-sm" onclick="switchNav('store')">View All Catalog <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="product-grid" id="dash-featured-products"></div>
+          </section>
+
+          <!-- VIEW: PRODUCT STORE CATALOG -->
+          <section id="view-store" class="view-section">
+            <div class="filter-bar">
+              <div class="tabs-group">
+                <button class="tab-btn active" onclick="filterProducts('External', this)">External Mods</button>
+                <button class="tab-btn" onclick="filterProducts('Internal', this)">Internal Mods</button>
+              </div>
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="store-search-input" placeholder="Search product duration..." oninput="renderStoreProducts()">
+              </div>
+            </div>
+
+            <div class="product-grid" id="store-product-grid"></div>
+          </section>
+
+          <!-- VIEW: MY KEYS -->
+          <section id="view-my-keys" class="view-section">
+            <div class="filter-bar">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="keys-search-input" placeholder="Search license keys or software..." oninput="renderMyKeys()">
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Duration</th>
+                      <th>License Key Code</th>
+                      <th>Date Purchased</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="my-keys-table-body">
+                    <tr><td colspan="6" style="text-align: center;">Loading license keys...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: ADMIN USERS -->
+          <section id="view-admin-users" class="view-section">
+            <div class="filter-bar">
+              <h2>Registered Resellers & Accounts</h2>
+            </div>
+            <div class="table-card">
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>User</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Balance</th>
+                      <th>Status</th>
+                      <th>Created</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-users-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: ADMIN LICENSE INVENTORY -->
+          <section id="view-admin-keys" class="view-section">
+            <div class="filter-bar">
+              <div class="tabs-group">
+                <button class="tab-btn active" onclick="filterAdminKeys('all', this)">All Keys</button>
+                <button class="tab-btn" onclick="filterAdminKeys('unused', this)">Unused</button>
+                <button class="tab-btn" onclick="filterAdminKeys('purchased', this)">Purchased</button>
+              </div>
+              <button class="btn btn-purple" onclick="openBulkKeyModal()">
+                <i class="fa-solid fa-plus-circle"></i> Bulk Generate / Add Keys
+              </button>
+            </div>
+
+            <div class="table-card">
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Product</th>
+                      <th>Key Code</th>
+                      <th>Status</th>
+                      <th>Reseller</th>
+                      <th>Purchased At</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-keys-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: ADMIN PRICING & PRODUCTS -->
+          <section id="view-admin-products" class="view-section">
+            <div class="filter-bar">
+              <h2>Product Catalog & Pricing Management</h2>
+              <button class="btn btn-primary" onclick="openAddProductModal()">
+                <i class="fa-solid fa-circle-plus"></i> Add New Product
+              </button>
+            </div>
+
+            <div class="table-card">
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Product Name</th>
+                      <th>Category</th>
+                      <th>Duration</th>
+                      <th>Price ($)</th>
+                      <th>Available Stock</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-products-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: BUY KEY CONFIRMATION -->
+  <div id="modal-buy-key" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="buy-modal-title">Purchase License Key</h3>
+        <button class="modal-close" onclick="closeModal('modal-buy-key')">&times;</button>
+      </div>
+      <form onsubmit="submitBuyKey(event)">
+        <input type="hidden" id="buy-product-id">
+        <div class="form-group">
+          <label>Product Name</label>
+          <input type="text" id="buy-product-name" readonly style="background: rgba(255,255,255,0.03)">
+        </div>
+        <div class="form-group">
+          <label>Unit Price</label>
+          <input type="text" id="buy-product-price" readonly style="background: rgba(255,255,255,0.03)">
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" id="buy-quantity" min="1" max="10" value="1" oninput="updateBuyTotal()" required>
+        </div>
+        <div style="background: rgba(0,242,254,0.08); padding: 16px; border-radius: 8px; border: 1px solid rgba(0,242,254,0.2); margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; font-size: 14px;">
+            <span>Total Cost:</span>
+            <strong id="buy-total-cost" style="color: var(--emerald-success); font-family: var(--font-mono); font-size: 18px;">$0.00</strong>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-cart-shopping"></i> Confirm Purchase & Get Key
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN BALANCE ADJUSTMENT -->
+  <div id="modal-user-balance" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Adjust Reseller Balance</h3>
+        <button class="modal-close" onclick="closeModal('modal-user-balance')">&times;</button>
+      </div>
+      <form onsubmit="submitUserBalance(event)">
+        <input type="hidden" id="bal-user-id">
+        <div class="form-group">
+          <label>Reseller Username</label>
+          <input type="text" id="bal-username" readonly>
+        </div>
+        <div class="form-group">
+          <label>Action</label>
+          <select id="bal-action">
+            <option value="add">Add Funds (+)</option>
+            <option value="set">Set Exact Balance (=)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Amount ($ USD)</label>
+          <input type="number" step="0.01" id="bal-amount" placeholder="e.g. 50.00" required>
+        </div>
+        <button type="submit" class="btn btn-purple btn-block">
+          <i class="fa-solid fa-check"></i> Update Balance
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN BULK KEY GENERATOR -->
+  <div id="modal-bulk-keys" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Bulk Generate / Add Keys</h3>
+        <button class="modal-close" onclick="closeModal('modal-bulk-keys')">&times;</button>
+      </div>
+      <form onsubmit="submitBulkKeys(event)">
+        <div class="form-group">
+          <label>Target Product</label>
+          <select id="bulk-product-id" required></select>
+        </div>
+        <div class="form-group">
+          <label>Auto Generation Quantity</label>
+          <input type="number" id="bulk-key-count" value="5" min="1" max="100">
+        </div>
+        <div class="form-group">
+          <label>Or Paste Custom Key Codes (1 per line)</label>
+          <textarea id="bulk-custom-keys" rows="4" placeholder="SILVA-CUSTOM-KEY-1&#10;SILVA-CUSTOM-KEY-2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-plus-circle"></i> Generate & Add to Stock
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT PRODUCT -->
+  <div id="modal-product" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="product-modal-title">Add New Software Product</h3>
+        <button class="modal-close" onclick="closeModal('modal-product')">&times;</button>
+      </div>
+      <form onsubmit="submitProductForm(event)">
+        <input type="hidden" id="prod-form-id">
+        <div class="form-group">
+          <label>Product Name</label>
+          <input type="text" id="prod-form-name" placeholder="e.g. Internal 1 Month" required>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="prod-form-category">
+            <option value="External">External</option>
+            <option value="Internal">Internal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Duration</label>
+          <select id="prod-form-duration">
+            <option value="1 Week">1 Week</option>
+            <option value="2 Weeks">2 Weeks</option>
+            <option value="1 Month">1 Month</option>
+            <option value="3 Months">3 Months</option>
+            <option value="1 Year">1 Year</option>
+            <option value="Lifetime">Lifetime</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Price ($ USD)</label>
+          <input type="number" step="0.01" id="prod-form-price" placeholder="e.g. 4.50" required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="prod-form-desc" placeholder="Product details / key features">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Software Product</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CREDIT / TOPUP REQUEST -->
+  <div id="modal-deposit" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Recharge Reseller Credit</h3>
+        <button class="modal-close" onclick="closeModal('modal-deposit')">&times;</button>
+      </div>
+      <div style="text-align: center; padding: 10px 0;">
+        <i class="fa-solid fa-headset" style="font-size: 40px; color: var(--primary-cyan); margin-bottom: 16px;"></i>
+        <h4>Contact Administrator for Funds</h4>
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px; line-height: 1.6;">
+          To add credits to your balance, please contact Silva Xiter Admin via WhatsApp or Discord.<br>
+          Admin can instantly credit your balance via the Admin Portal.
+        </p>
+      </div>
+      <button class="btn btn-secondary btn-block" onclick="closeModal('modal-deposit')" style="margin-top: 20px;">Close Window</button>
+    </div>
+  </div>
+
+  <!-- Application JavaScript -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
